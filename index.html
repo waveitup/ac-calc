@@ -1,0 +1,463 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AC Tonnage Calculator</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap');
+        
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: radial-gradient(circle at top left, #0d1527 0%, #050508 100%);
+        }
+
+        .action-button {
+            position: relative;
+            transition: all 0.3s ease;
+        }
+        .action-button:hover {
+            box-shadow: 0 0 20px rgba(59, 130, 246, 0.4);
+            transform: translateY(-1px);
+        }
+
+        .custom-input-container {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.2s ease;
+        }
+        
+        /* Highlight box ONLY when the input itself is actively focused/typed in */
+        .custom-input-container:has(input:focus) {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.15);
+        }
+
+        /* Modern Stepper Button Adjustments */
+        .step-btn {
+            background: rgba(255, 255, 255, 0.03);
+            transition: all 0.2s;
+        }
+        .step-btn:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+        }
+
+        /* Segmented Control Styling */
+        .segmented-control-container {
+            background: rgba(255, 255, 255, 0.02);
+            padding: 4px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            width: 100%;
+        }
+        .segmented-control-container input[type="radio"] {
+            display: none;
+        }
+        .segmented-control-container label {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            height: 44px;
+            cursor: pointer;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #94a3b8;
+            transition: all 0.2s ease;
+            text-align: center;
+            padding: 0 4px;
+            white-space: nowrap;
+        }
+        .segmented-control-container input[type="radio"]:checked + label {
+            background: #3b82f6;
+            color: #ffffff;
+            box-shadow: 0 4px 12px rgba(59, 130, 246, 0.2);
+        }
+
+        /* Premium Sliders UI Hardware Track Style */
+        .slider-wrapper {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.06);
+            border-radius: 16px;
+            position: relative;
+        }
+
+        .custom-slider {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 6px;
+            background: linear-gradient(90deg, #3b82f6 var(--slider-progress, 0%), rgba(255, 255, 255, 0.06) var(--slider-progress, 0%));
+            border-radius: 999px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Compact Premium Aesthetic Webkit Slider Button (Thumb) */
+        .custom-slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #3b82f6 35%, rgba(15, 23, 42, 0.95) 40%);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 12px rgba(59, 130, 246, 0.5), 0 3px 8px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            -webkit-backdrop-filter: blur(4px);
+            cursor: grab;
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .custom-slider::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+            background: radial-gradient(circle, #60a5fa 40%, rgba(15, 23, 42, 0.95) 45%);
+            border-color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 16px rgba(59, 130, 246, 0.7), 0 3px 10px rgba(0, 0, 0, 0.6);
+        }
+        .custom-slider::-webkit-slider-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            background: radial-gradient(circle, #ffffff 40%, #3b82f6 45%);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 0 20px rgba(59, 130, 246, 0.9), 0 2px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        /* Compact Premium Aesthetic Firefox Slider Button (Thumb) */
+        .custom-slider::-moz-range-thumb {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #3b82f6 35%, rgba(15, 23, 42, 0.95) 40%);
+            border: 2px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 12px rgba(59, 130, 246, 0.5), 0 3px 8px rgba(0, 0, 0, 0.5);
+            backdrop-filter: blur(4px);
+            cursor: grab;
+            transition: all 0.15s cubic-bezier(0.34, 1.56, 0.64, 1);
+        }
+        .custom-slider::-moz-range-thumb:hover {
+            transform: scale(1.1);
+            background: radial-gradient(circle, #60a5fa 40%, rgba(15, 23, 42, 0.95) 45%);
+            border-color: #ffffff;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.5), 0 0 16px rgba(59, 130, 246, 0.7), 0 3px 10px rgba(0, 0, 0, 0.6);
+        }
+        .custom-slider::-moz-range-thumb:active {
+            cursor: grabbing;
+            transform: scale(1.05);
+            background: radial-gradient(circle, #ffffff 40%, #3b82f6 45%);
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.3), 0 0 20px rgba(59, 130, 246, 0.9), 0 2px 6px rgba(0, 0, 0, 0.7);
+        }
+
+        /* White active text layout configurations */
+        .slider-label-node {
+            transition: color 0.25s, opacity 0.25s, transform 0.25s;
+        }
+        .slider-label-node.active-node {
+            color: #ffffff;
+            opacity: 1;
+            font-weight: 700;
+            transform: translateY(-1px);
+            text-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+        }
+
+        .result-card {
+            background: rgba(255, 255, 255, 0.03);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        @keyframes slideUp {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-card {
+            animation: slideUp 0.5s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between p-4 sm:p-6 md:p-8 lg:p-12 antialiased w-full overflow-x-hidden">
+
+    <div class="absolute top-1/4 left-1/4 w-96 h-96 bg-blue-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+    <div class="absolute bottom-1/4 right-1/4 w-96 h-96 bg-cyan-500/10 rounded-full blur-[120px] pointer-events-none"></div>
+
+    <div class="w-full max-w-full lg:max-w-5xl grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12 relative z-10 my-auto items-start px-2 sm:px-4 lg:px-0">
+        
+        <div class="w-full space-y-6">
+            <header class="text-left">
+                <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-500/10 text-blue-400 mb-4 border border-blue-500/20 shadow-inner">
+                    <i data-lucide="snowflake" class="w-7 h-7"></i>
+                </div>
+                <h1 class="text-2xl md:text-3xl font-bold text-white tracking-tight">AC Size Calculator</h1>
+                <p class="text-slate-400 text-sm mt-2">Accurately determine the required air conditioner cooling capacity and recommended tonnage for your space.</p>
+            </header>
+
+            <div class="space-y-5">
+                <div>
+                    <label for="width" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Room Width</label>
+                    <div class="flex items-center w-full rounded-xl custom-input-container p-1 h-14">
+                        <button type="button" onclick="step('width', -1)" class="step-btn w-12 h-full rounded-lg flex items-center justify-center text-slate-400 font-bold text-lg cursor-pointer">−</button>
+                        <input type="number" id="width" min="5" max="100" value="12"
+                               class="flex-1 bg-transparent border-none outline-none text-center text-white font-semibold text-lg [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                        <button type="button" onclick="step('width', 1)" class="step-btn w-12 h-full rounded-lg flex items-center justify-center text-slate-400 font-bold text-lg cursor-pointer">+</button>
+                        <div class="w-12 text-center text-sm font-semibold text-slate-500 pr-2">FT</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="length" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Room Length</label>
+                    <div class="flex items-center w-full rounded-xl custom-input-container p-1 h-14">
+                        <button type="button" onclick="step('length', -1)" class="step-btn w-12 h-full rounded-lg flex items-center justify-center text-slate-400 font-bold text-lg cursor-pointer">−</button>
+                        <input type="number" id="length" min="5" max="100" value="15"
+                               class="flex-1 bg-transparent border-none outline-none text-center text-white font-semibold text-lg [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                        <button type="button" onclick="step('length', 1)" class="step-btn w-12 h-full rounded-lg flex items-center justify-center text-slate-400 font-bold text-lg cursor-pointer">+</button>
+                        <div class="w-12 text-center text-sm font-semibold text-slate-500 pr-2">FT</div>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="people" class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Average Occupants</label>
+                    <div class="flex items-center w-full rounded-xl custom-input-container p-1 h-14">
+                        <button type="button" onclick="step('people', -1)" class="step-btn w-12 h-full rounded-lg flex items-center justify-center text-slate-400 font-bold text-lg cursor-pointer">−</button>
+                        <input type="number" id="people" min="1" max="50" value="2"
+                               class="flex-1 bg-transparent border-none outline-none text-center text-white font-semibold text-lg [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none">
+                        <button type="button" onclick="step('people', 1)" class="step-btn w-12 h-full rounded-lg flex items-center justify-center text-slate-400 font-bold text-lg cursor-pointer">+</button>
+                        <div class="w-12 flex items-center justify-center text-slate-500 pr-2">
+                            <i data-lucide="users" class="w-4 h-4"></i>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="flex justify-between items-center mb-2">
+                        <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Room Type</span>
+                        <span id="roomSliderLabel" class="text-xs font-bold text-blue-400 bg-blue-500/10 px-2.5 py-0.5 rounded-full border border-blue-500/20">Bedroom</span>
+                    </div>
+                    <div class="slider-wrapper px-6 py-5 flex flex-col justify-center h-[76px]">
+                        <input type="range" id="roomSlider" min="1" max="3" value="1" step="1" oninput="updateRoomSlider(this.value)" class="custom-slider" style="--slider-progress: 0%;">
+                        <div class="flex justify-between w-full text-[11px] font-medium text-slate-500 mt-3 relative pointer-events-none">
+                            <span id="labelNode1" class="slider-label-node active-node absolute left-0 origin-left">Bedroom</span>
+                            <span id="labelNode2" class="slider-label-node absolute left-1/2 -translate-x-1/2">Living Room</span>
+                            <span id="labelNode3" class="slider-label-node absolute right-0 origin-right">Kitchen</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-slate-400 uppercase tracking-wider mb-2">Sunlight Exposure</label>
+                    <div class="segmented-control-container grid grid-cols-3 gap-1">
+                        <div>
+                            <input type="radio" id="sunShaded" name="sunlight" value="shaded">
+                            <label for="sunShaded">Shaded</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="sunNormal" name="sunlight" value="normal" checked>
+                            <label for="sunNormal">Normal</label>
+                        </div>
+                        <div>
+                            <input type="radio" id="sunSunny" name="sunlight" value="sunny">
+                            <label for="sunSunny">Sunny</label>
+                        </div>
+                    </div>
+                </div>
+
+                <button onclick="runCalculations()" 
+                        class="w-full mt-4 bg-blue-500 hover:bg-blue-400 text-slate-950 font-bold py-4 px-6 rounded-xl flex items-center justify-center gap-2 cursor-pointer action-button">
+                    <span>Calculate Capacity</span>
+                    <i data-lucide="arrow-right" class="w-5 h-5"></i>
+                </button>
+            </div>
+        </div>
+
+        <div id="resultsWrapper" class="hidden w-full space-y-4 lg:mt-6 lg:border-l lg:border-slate-800 lg:pl-8">
+            
+            <div class="result-card w-full flex items-center gap-4 p-5 rounded-2xl border border-blue-500/10">
+                <div class="w-12 h-12 rounded-xl bg-blue-500/10 flex items-center justify-center text-blue-400 shrink-0">
+                    <i data-lucide="gauge" class="w-6 h-6"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">Calculated Cooling Load</span>
+                    <span id="tonnageDisplay" class="text-2xl font-bold text-white tracking-tight block">0.00 Tons</span>
+                </div>
+            </div>
+
+            <div class="result-card w-full flex items-center gap-4 p-5 rounded-2xl border border-emerald-500/10 bg-emerald-500/[0.01]">
+                <div class="w-12 h-12 rounded-xl bg-emerald-500/10 flex items-center justify-center text-emerald-400 shrink-0">
+                    <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">Suggested Retail Size</span>
+                    <span id="recDisplay" class="text-xl font-bold text-emerald-400 tracking-tight block">--</span>
+                </div>
+            </div>
+
+            <div class="result-card w-full flex items-center gap-4 p-5 rounded-2xl border border-cyan-500/10">
+                <div class="w-12 h-12 rounded-xl bg-cyan-500/10 flex items-center justify-center text-cyan-400 shrink-0">
+                    <i data-lucide="flame" class="w-6 h-6"></i>
+                </div>
+                <div class="overflow-hidden">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-0.5">Total Heat Output</span>
+                    <span id="btuDisplay" class="text-xl font-bold text-white tracking-tight block">0 BTU/hr</span>
+                </div>
+            </div>
+
+            <p id="areaContext" class="text-center lg:text-left text-xs text-slate-500 italic mt-3 px-2 w-full"></p>
+        </div>
+    </div>
+
+    <footer class="w-full text-center py-4 mt-8 relative z-10 border-t border-slate-900/40">
+        <p class="text-xs text-slate-500 tracking-wide">
+            &copy; 2026 Waveitup. All rights reserved.
+        </p>
+    </footer>
+
+    <script>
+        // Start layout icons
+        lucide.createIcons();
+
+        // Object map for conversion step points
+        const roomTypeMap = {
+            "1": { name: "Bedroom", value: "bedroom" },
+            "2": { name: "Living Room", value: "living" },
+            "3": { name: "Kitchen", value: "kitchen" }
+        };
+
+        // Live track dynamic text label switching, progress fills, and glowing anchors
+        function updateRoomSlider(val) {
+            const slider = document.getElementById('roomSlider');
+            
+            // Sync current selection string to top badge text
+            document.getElementById('roomSliderLabel').innerText = roomTypeMap[val].name;
+            
+            // Adjust calculation percentage properties for track lighting fill gradient
+            const percent = ((val - slider.min) / (slider.max - slider.min)) * 100;
+            slider.style.setProperty('--slider-progress', percent + '%');
+
+            // Manage text focus nodes styling
+            document.querySelectorAll('.slider-label-node').forEach((node, index) => {
+                if ((index + 1).toString() === val) {
+                    node.classList.add('active-node');
+                } else {
+                    node.classList.remove('active-node');
+                }
+            });
+        }
+
+        // Increment / Decrement inputs
+        function step(id, amount) {
+            const input = document.getElementById(id);
+            let val = parseInt(input.value) || 0;
+            val += amount;
+            
+            if (val >= parseInt(input.min) && val <= parseInt(input.max)) {
+                input.value = val;
+            }
+            
+            input.blur();
+        }
+
+        function runCalculations() {
+            const width = parseFloat(document.getElementById('width').value);
+            const length = parseFloat(document.getElementById('length').value);
+            const people = parseInt(document.getElementById('people').value);
+            
+            const resultsWrapper = document.getElementById('resultsWrapper');
+            const sunlightRadios = document.getElementsByName('sunlight');
+            
+            // Extract selected value string directly from slider map row
+            const sliderVal = document.getElementById('roomSlider').value;
+            const roomType = roomTypeMap[sliderVal].value;
+
+            let inputError = false;
+
+            // Form validation indicators 
+            if (isNaN(width) || width <= 0) {
+                document.getElementById('width').closest('.custom-input-container').style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                inputError = true;
+            } else {
+                document.getElementById('width').closest('.custom-input-container').style.borderColor = '';
+            }
+
+            if (isNaN(length) || length <= 0) {
+                document.getElementById('length').closest('.custom-input-container').style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                inputError = true;
+            } else {
+                document.getElementById('length').closest('.custom-input-container').style.borderColor = '';
+            }
+
+            if (isNaN(people) || people <= 0) {
+                document.getElementById('people').closest('.custom-input-container').style.borderColor = 'rgba(239, 68, 68, 0.4)';
+                inputError = true;
+            } else {
+                document.getElementById('people').closest('.custom-input-container').style.borderColor = '';
+            }
+
+            if (inputError) return;
+
+            // Read chosen sunlight status
+            let sunlight = 'normal';
+            for (const radio of sunlightRadios) {
+                if (radio.checked) {
+                    sunlight = radio.value;
+                    break;
+                }
+            }
+
+            // AC Scaling Logic
+            const area = width * length;
+            
+            // Baseline multiplier matching basic layout demands
+            let baseBtuPerSqFt = 20; 
+            if (roomType === 'living') baseBtuPerSqFt = 23; // Living spaces scale higher due to open architectural layouts
+            
+            let btu = area * baseBtuPerSqFt;
+
+            // Modifiers matching environmental conditions
+            if (sunlight === 'sunny') btu *= 1.10;
+            if (sunlight === 'shaded') btu *= 0.90;
+
+            // standard sizing accounts for 2 occupants. Add 600 BTUs for extra individuals
+            if (people > 2) {
+                btu += (people - 2) * 600;
+            }
+
+            // Kitchen compensation rules (Add 4,000 BTUs baseline for active cooking hardware heat output)
+            if (roomType === 'kitchen') {
+                btu += 4000;
+            }
+
+            // Convert raw heat power (BTUs) directly to machine tonnage values
+            const tons = btu / 12000;
+
+            // Rounding recommendations up to typical market size tiers
+            let recommendedSize;
+            if (tons <= 0) recommendedSize = "0.0 Ton unit";
+            else if (tons <= 0.75) recommendedSize = "0.75 Ton unit";
+            else if (tons <= 1.2) recommendedSize = "1.0 Ton unit";
+            else if (tons <= 1.7) recommendedSize = "1.5 Ton unit";
+            else if (tons <= 2.2) recommendedSize = "2.0 Ton unit";
+            else recommendedSize = (Math.ceil(tons * 2) / 2).toFixed(1) + " Ton unit";
+
+            // Push calculation metrics back into visibility fields
+            document.getElementById('tonnageDisplay').innerText = tons.toFixed(2) + ' Tons';
+            document.getElementById('btuDisplay').innerText = Math.round(btu).toLocaleString('en-US') + ' BTU/hr';
+            document.getElementById('recDisplay').innerText = `Buy a ${recommendedSize}`;
+
+            // Clean string parsing formatting for summary text row
+            const friendlyRoomName = roomType === 'living' ? 'living room' : roomType;
+            document.getElementById('areaContext').innerText = `Your ${friendlyRoomName} handles an area space profile of ${area} sq. ft. across ${people} inhabitants.`;
+
+            // Display panel activation animations
+            resultsWrapper.classList.remove('hidden');
+            resultsWrapper.querySelectorAll('.result-card').forEach(card => {
+                card.classList.add('animate-card');
+                setTimeout(() => card.classList.remove('animate-card'), 500);
+            });
+        }
+    </script>
+</body>
+</html>
